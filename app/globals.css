@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+@media (max-width: 768px) {
+  html {
+    /* Slightly reduce rem-based sizing across the whole UI on mobile. */
+    font-size: 15px;
+  }
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at 10% -10%, rgba(100, 120, 79, 0.12), transparent 35%),
+    radial-gradient(circle at 100% 20%, rgba(31, 30, 27, 0.08), transparent 28%),
+    #f7f7f5;
+  color: #1f1e1b;
+  font-family: "Gill Sans", "Trebuchet MS", "Verdana", sans-serif;
+}
+
+.font-serif {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+}
+
+::selection {
+  background: #e7ead9;
+  color: #24301b;
+}

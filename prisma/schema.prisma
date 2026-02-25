@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Product {
+  id             String            @id @default(cuid())
+  slug           String            @unique
+  name           String
+  shortDesc      String
+  description    String
+  category       String
+  image          String
+  imageAlt       String
+  badges         String
+  stockStatus    String
+  stockQuantity  Int               @default(0)
+  priceCents     Int
+  compareAtCents Int?
+  rating         Float             @default(0)
+  reviewCount    Int               @default(0)
+  options        String
+  isActive       Boolean           @default(true)
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+  orderItems     OrderItem[]
+  inventoryMoves InventoryLedger[]
+}
+
+model Order {
+  id               String       @id @default(cuid())
+  orderNumber      String       @unique
+  confirmationToken String?     @unique
+  email            String
+  fullName         String
+  address          String
+  city             String
+  state            String
+  zip              String
+  shippingMethod   String
+  paymentMethod    String
+  paymentStatus    String
+  fulfillmentStatus String
+  subtotalCents    Int
+  discountCents    Int
+  shippingCents    Int
+  taxCents         Int
+  totalCents       Int
+  promoCode        String?
+  stripeSessionId  String?      @unique
+  stripePaymentId  String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  items            OrderItem[]
+  inventoryMoves   InventoryLedger[]
+}
+
+model WebhookEvent {
+  id               String   @id @default(cuid())
+  provider         String
+  providerEventId  String   @unique
+  type             String
+  status           String
+  processedAt      DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model OrderItem {
+  id            String   @id @default(cuid())
+  orderId       String
+  productId     String
+  productName   String
+  optionName    String
+  quantity      Int
+  unitPriceCents Int
+  createdAt     DateTime @default(now())
+
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model InventoryLedger {
+  id         String   @id @default(cuid())
+  productId  String
+  orderId    String?
+  delta      Int
+  reason     String
+  createdAt  DateTime @default(now())
+
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  order      Order?   @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([productId])
+  @@index([orderId])
+}
